@@ -24,8 +24,9 @@ async function verify(candidate: SeedFile["candidates"][number]): Promise<string
     return `title on arXiv is "${paper.title}", expected "${candidate.title}"`;
   }
   const note = paper.comment ?? "";
-  if (!/neurips\s*'?\s*(20)?26/i.test(note)) return `author note does not mention NeurIPS 2026: "${note}"`;
-  if (/workshop|submitted|under review/i.test(note)) return `author note suggests it is not an accepted main-conference paper: "${note}"`;
+  // "NeurIPS 2026" must appear as the venue itself, not only as a workshop.
+  if (!/neurips\s*2026(?!\s+workshop)/i.test(note)) return `author note does not say NeurIPS 2026: "${note}"`;
+  if (/submitted to neurips|under review/i.test(note)) return `author note says it is only submitted: "${note}"`;
   return null;
 }
 
